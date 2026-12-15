@@ -104,6 +104,7 @@ const getContainerVersion = require('getContainerVersion');
 const JSON = require('JSON');
 const getType = require('getType');
 const makeString = require('makeString');
+const encodeUriComponent = require('encodeUriComponent');
 
 const apiBaseUrl = data.apiBaseUrl;
 const tenantId = data.tenantId;
@@ -111,7 +112,7 @@ const streamId = data.streamId;
 const apiKey = data.apiKey;
 const enableLogging = data.enableLogging || false;
 
-const endpoint = apiBaseUrl + '/prof/events/' + streamId;
+const endpoint = apiBaseUrl + '/prof/events/' + encodeUriComponent(streamId);
 
 // Read ALL event data — do NOT hardcode a field list.
 const eventModel = getAllEventData();
@@ -325,6 +326,17 @@ scenarios:
     });
 
     runCode(makeData({}));
+
+    assertApi('gtmOnSuccess').wasCalled();
+- name: Stream ID is URL-encoded in the request path
+  code: |-
+    mock('getAllEventData', function() { return { event_name: 'test' }; });
+    mock('sendHttpRequest', function(url) {
+      assertThat(url).isEqualTo('https://app.amperity.com/prof/events/esm%2Fa%3Fb%23c');
+      return resolvedPromise({ statusCode: 202, body: '' });
+    });
+
+    runCode(makeData({ streamId: 'esm/a?b#c' }));
 
     assertApi('gtmOnSuccess').wasCalled();
 - name: Missing fields handled gracefully
