@@ -2,5 +2,7 @@ homepage: "https://amperity.com"
 documentation: "https://github.com/amperity/gtm-server-amperity-real-time#readme"
 versions:
   # Latest version first. Each sha must be the commit that contains the template.tpl to publish.
+  - sha: 2f033ea866bdc25885455610a8ec93efd7f79d6c
+    changeNotes: URL-encode streamId in the request path.
   - sha: 7a0525144810adcca1f822bda1f21c75f67396e3
     changeNotes: Initial release.
